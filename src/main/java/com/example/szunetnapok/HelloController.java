@@ -14,12 +14,14 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ResourceBundle;
 import java.util.zip.InflaterInputStream;
+import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
 
 public class HelloController implements Initializable {
     @FXML
@@ -35,7 +37,7 @@ public class HelloController implements Initializable {
     }
 
     @FXML
-    protected void onShowButtonClick() throws IOException, InterruptedException {
+    protected void onShowButtonClick() throws IOException, InterruptedException, ParserConfigurationException, SAXException {
         YearHolidays yearHolidays = SzunetNapokApiClient.getYear(spinner_year.getValue());
     }
 }

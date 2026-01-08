@@ -3,6 +3,8 @@ package com.example.szunetnapok;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Date;
 
 import java.io.InputStream;
@@ -10,6 +12,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Objects;
 import java.util.Scanner;
 import javax.xml.parsers.*;
 
@@ -28,11 +31,13 @@ public class SzunetNapokApiClient {
         return fs.nextLine();
     }
 
-    public static YearHolidays getYear(int year) throws IOException, InterruptedException, ParserConfigurationException, SAXException {
+    public static YearHolidays getYear(int year) throws IOException, InterruptedException {
+        YearHolidays result = new YearHolidays(year, new ArrayList<>());
+
         String apiKey = getApiKey();
 
         String method = "GET";
-        String endpoint = baseUrlStr + "/" + apiKey + "/" + year + "/xml";
+        String endpoint = baseUrlStr + "/" + apiKey + "/" + year + "/json";
 
         HttpClient http = HttpClient.newBuilder().build();
         HttpRequest req = HttpRequest.newBuilder()
@@ -44,7 +49,18 @@ public class SzunetNapokApiClient {
         System.out.println(res.body());
 
         String json = res.body();
+        JSONObject jsonObject = new JSONObject(json);
+        JSONArray daysArr = jsonObject.getJSONArray("days");
+        for (int i = 0; i < daysArr.length(); i++) {
+            JSONObject dayObj = daysArr.getJSONObject(i);
+            LocalDate date = LocalDate.parse(dayObj.get("date").toString());
+            String name = dayObj.getString("name");
+            int type = Integer.parseInt(dayObj.getString("type"));
+            int weekday = Integer.parseInt(dayObj.getString("weekday"));
+            HolidayDay holidayDay = new HolidayDay(date, name, type, weekday);
+            result.days.add(holidayDay);
 
+        }
 
         return null; //TODO
     }
